@@ -27,7 +27,7 @@ impl ConsoleConfig {
 //-----------------------------------------------------------------------------
 // ConsoleOutput
 //-----------------------------------------------------------------------------
-pub struct ConsoleOutput<Writer, CharAttr: char_attr::CharAttr> {
+pub struct ConsoleOutput<Writer, CharAttr> {
     writer: Writer,
     config: ConsoleConfig,
     utf8_acc: Utf8Accumulator,
