@@ -62,7 +62,7 @@ async fn main() { //-> Result<(), core::convert::Infallible> {
         STATIC_CELL.init([0u8; BUFSIZE])
     };
     let editor = edline::with_graphics(edline::tag::CharAttrMonoColor,
-        line_buf, history_buf, target, rollback_buf, config, ThreadDelay,
+        line_buf, history_buf, rollback_buf, target, config, ThreadDelay,
         |target| request_update(&update_sender, target));
     let task_edline = edline::simple_task(editor, key_reader, true);
     tokio::select! {

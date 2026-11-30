@@ -50,6 +50,6 @@ async fn main(_spawner: emb::executor::Spawner) {
         CELL.init([0; 1024])
     };
     let editor = edline::with_graphics(edline::tag::CharAttrMonoColor,
-        line_buf, history_buf, board.display, rollback_buf, config, emb::time::Delay, |_| {});
+        line_buf, history_buf, rollback_buf, board.display, config, emb::time::Delay, |_| {});
     edline::simple_task(editor, key_reader, false).await;
 }
