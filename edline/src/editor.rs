@@ -643,7 +643,8 @@ pub async fn simple_task(mut editor: Editor<'_, impl Output>,
                 Event::Entered => {
                     editor.read_result_str(&mut sbuf_result).ok();
                     sbuf.clear();
-                    write!(sbuf, "Result: {}\r\n", sbuf_result).ok();
+                    //write!(sbuf, "Result: {}\r\n", sbuf_result).ok();
+                    write!(sbuf, "{}\n", sbuf_result).ok();
                     editor.print(&sbuf).await;
                     //editor.print("Result: ").await;
                     //editor.print(&sbuf_result).await;

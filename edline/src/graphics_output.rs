@@ -144,7 +144,7 @@ where
         let mut utf8_acc = Utf8Accumulator::new();
         let mut char_attr = CharAttr::new();
         let mut char_attr_prev = CharAttr::new();
-        let mut ibyte_char_attr = 0;
+        let mut ibyte_char_attr;
         let mut i_row = core::cmp::min(self.nrows - n_rows_bottom, self.rollback_buf.count() as i32);
         self.irow = i_row;
         let mut marker = RoundBufferMarker::new();
@@ -156,6 +156,7 @@ where
             //println!("i_row: {} {}{}", i_row,
             //    str::from_utf8(first).unwrap(), str::from_utf8(second).unwrap());
             let y = self.calc_y(i_row);
+            ibyte_char_attr = 0;
             for byte in first.iter().chain(second.iter()) {
                 if ibyte_char_attr < CharAttr::NBYTES {
                     char_attr.put_byte(ibyte_char_attr, *byte);
@@ -291,7 +292,7 @@ where
                 utf8_acc.reset();
             }
         }
-        self.rollback_buf.round_buf().print_buf();
+        //self.rollback_buf.round_buf().print_buf();
         //self.rollback_buf.flush();
         self.hide_cursor();
         self.draw_rollback(1);

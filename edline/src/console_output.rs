@@ -135,7 +135,9 @@ impl<Writer: io_async::Write, CharAttr: char_attr::CharAttr> crate::editor::Outp
         let mut utf8_acc = Utf8Accumulator::new();
         let char_attr = CharAttr::new();
         for byte in s.as_bytes() {
-            if utf8_acc.push(*byte) {
+            if *byte == b'\r' {
+                // Ignore carriage return characters
+            } else if utf8_acc.push(*byte) {
                 let s = utf8_acc.get_result();
                 self.draw(char_attr.get_bytes()).await;
                 self.draw(s.as_bytes()).await;

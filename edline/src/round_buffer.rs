@@ -178,7 +178,7 @@ impl<'a> RoundBuffer<'a> {
     }
 }
 
-#[cfg(true)]
+#[cfg(false)]
 impl<'a> RoundBuffer<'a> {
     pub fn print_buf(&self) {
         const NCOLS: usize = 16;
@@ -224,6 +224,9 @@ impl RoundBufferMarker {
     }
 }
 
+//-----------------------------------------------------------------------------
+// WrappedRoundBuffer
+//-----------------------------------------------------------------------------
 pub struct WrappedRoundBuffer<'a> {
     round_buf: RoundBuffer<'a>,
     n_cols_wrap: usize,
