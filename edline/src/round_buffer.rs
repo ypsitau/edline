@@ -178,6 +178,41 @@ impl<'a> RoundBuffer<'a> {
     }
 }
 
+#[cfg(true)]
+impl<'a> RoundBuffer<'a> {
+    pub fn print_buf(&self) {
+        const NCOLS: usize = 16;
+        println!("first:0x{:04x} last:0x{:04x} write:0x{:04x} count:{}",
+            self.ibyte_top(), self.ibyte_bottom(), self.ibyte_write(), self.count());
+        let mut ibyte = 0;
+        for chunk in self.buf().chunks(NCOLS) {
+            for byte in chunk {
+                print!("{:02x} ", byte);
+            }
+            for _ in 0..(NCOLS - chunk.len()) {
+                print!("   ");
+            }
+            for byte in chunk {
+                if *byte >= 0x20 && *byte <= 0x7e {
+                    print!("{}", *byte as char);
+                } else {
+                    print!(".");
+                }
+            }
+            println!();
+            for _ in 0..chunk.len() {
+                let mut n = 0;
+                if ibyte == self.ibyte_top() { print!("T"); n += 1;}
+                if ibyte == self.ibyte_bottom() { print!("B"); n += 1; }
+                if ibyte == self.ibyte_write() { print!("W"); n += 1; }
+                for _ in n..3 { print!(" "); }
+                ibyte += 1;
+            }
+            println!();
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RoundBufferMarker {
     pub ibyte: usize,

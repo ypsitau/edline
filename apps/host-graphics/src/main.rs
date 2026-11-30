@@ -57,11 +57,11 @@ async fn main() { //-> Result<(), core::convert::Infallible> {
         STATIC_CELL.init([0u8; BUFSIZE])
     };
     let rollback_buf = {
-        const BUFSIZE: usize = 1024;
+        const BUFSIZE: usize = 128;
         static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
         STATIC_CELL.init([0u8; BUFSIZE])
     };
-    let editor = edline::with_graphics(edline::tag::CharAttrMonoColor,
+    let editor = edline::with_graphics(edline::tag::CharAttr16Colors,
         line_buf, history_buf, rollback_buf, target, config, ThreadDelay,
         |target| request_update(&update_sender, target));
     let task_edline = edline::simple_task(editor, key_reader, true);

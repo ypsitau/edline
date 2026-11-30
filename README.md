@@ -11,6 +11,9 @@ A line editor for embedded systems.
 - Minimal dependencies for lightweight usage
 - Graphics output with a blinking underline cursor
 
+The `no_std` feature is enabled by default. Disable default features to use
+`RoundBuffer::print_buf` in a `std` environment.
+
 Graphics output reserves two black pixel rows below each text row for the
 cursor. `simple_task` handles blinking while waiting for input.
 Custom input loops must poll `Editor::wait_cursor_blink` concurrently with the

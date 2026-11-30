@@ -282,13 +282,17 @@ where
         let mut utf8_acc = Utf8Accumulator::new();
         let char_attr = CharAttr::new();
         for byte in s.as_bytes() {
-            if utf8_acc.push(*byte) {
+            if *byte == b'\r' {
+                // Ignore carriage return characters
+            } else if utf8_acc.push(*byte) {
                 let s = utf8_acc.get_result();
                 self.rollback_buf.push(char_attr.get_bytes()).unwrap();
                 self.rollback_buf.push(s.as_bytes()).unwrap();
                 utf8_acc.reset();
             }
         }
+        self.rollback_buf.round_buf().print_buf();
+        //self.rollback_buf.flush();
         self.hide_cursor();
         self.draw_rollback(1);
         self.show_cursor();
