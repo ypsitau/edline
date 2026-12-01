@@ -130,32 +130,38 @@ where
         (self.fn_refresh)(&mut self.target);
     }
 
-    fn calc_x(&self, i_col: i32) -> i32 { i_col * self.x_advance }
+    fn calc_x(&self, icol: i32) -> i32 { icol * self.x_advance }
 
-    fn calc_y(&self, i_row: i32) -> i32 { i_row * self.y_advance }
+    fn calc_y(&self, irow: i32) -> i32 { irow * self.y_advance }
 
-    fn calc_point(&self, i_col: i32, i_row: i32) -> Point {
-        Point::new(self.calc_x(i_col), self.calc_y(i_row))
+    fn calc_point(&self, icol: i32, irow: i32) -> Point {
+        Point::new(self.calc_x(icol), self.calc_y(irow))
     }
 
-    fn draw_rollback(&mut self, n_rows_bottom: i32) {
+    fn draw_rollback(&mut self, nrows_bottom: i32) {
         let bbox_size = self.target.bounding_box().size;
         let (width, height) = (bbox_size.width as i32, bbox_size.height as i32);
         let mut utf8_acc = Utf8Accumulator::new();
         let mut char_attr = CharAttr::new();
         let mut char_attr_prev = CharAttr::new();
         let mut ibyte_char_attr;
-        let mut i_row = core::cmp::min(self.nrows - n_rows_bottom, self.rollback_buf.count() as i32);
-        self.irow = i_row;
+        let mut irow = core::cmp::min(self.nrows - nrows_bottom, self.rollback_buf.count() as i32);
+        self.irow = irow;
         let mut marker = RoundBufferMarker::new();
-        while i_row > 0 && self.rollback_buf.seek_item_prev(&mut marker) {
-            i_row -= 1;
-            let mut i_col = 0;
+        if irow > 0 && irow < self.nrows {
+            let y = self.calc_y(irow);
+            eg::primitives::Rectangle::new(Point::new(0, y), Size::new(width as u32, (height - y) as u32))
+                .into_styled(eg::primitives::PrimitiveStyle::with_fill(self.config.background_color))
+                .draw(&mut self.target).ok();
+        }
+        while irow > 0 && self.rollback_buf.seek_item_prev(&mut marker) {
+            irow -= 1;
+            let mut icol = 0;
             utf8_acc.reset();
             let (first, second) = self.rollback_buf.get_item(marker).unwrap();
-            //println!("i_row: {} {}{}", i_row,
+            //println!("irow: {} {}{}", irow,
             //    str::from_utf8(first).unwrap(), str::from_utf8(second).unwrap());
-            let y = self.calc_y(i_row);
+            let y = self.calc_y(irow);
             ibyte_char_attr = 0;
             for byte in first.iter().chain(second.iter()) {
                 if ibyte_char_attr < CharAttr::NBYTES {
@@ -166,27 +172,21 @@ where
                         // Apply attribute changes here if needed
                     }
                     let s = utf8_acc.get_result();
-                    let x = self.calc_x(i_col);
+                    let x = self.calc_x(icol);
                     eg::text::Text::with_text_style(s, Point::new(x, y), self.character_style, self.text_style)
                         .draw(&mut self.target).ok();
-                    i_col += UnicodeWidthStr::width(s) as i32;
+                    icol += UnicodeWidthStr::width(s) as i32;
                     utf8_acc.reset();
                     char_attr_prev.clone_from(&char_attr);
                     ibyte_char_attr = 0;
                 }
             }
-            if i_col < self.ncols {
-                let pt = self.calc_point(i_col, i_row);
+            if icol < self.ncols {
+                let pt = self.calc_point(icol, irow);
                 eg::primitives::Rectangle::new(pt, Size::new((width - pt.x) as u32, self.y_advance as u32))
                     .into_styled(eg::primitives::PrimitiveStyle::with_fill(self.config.background_color))
                     .draw(&mut self.target).ok();
             }
-        }
-        if n_rows_bottom > 0 {
-            let y = self.calc_y(self.nrows - n_rows_bottom);
-            eg::primitives::Rectangle::new(Point::new(0, y), Size::new(width as u32, (height - y) as u32))
-                .into_styled(eg::primitives::PrimitiveStyle::with_fill(self.config.background_color))
-                .draw(&mut self.target).ok();
         }
     }
 }
@@ -292,7 +292,7 @@ where
                 utf8_acc.reset();
             }
         }
-        self.rollback_buf.round_buf().print_buf();
+        //self.rollback_buf.round_buf().print_buf();
         //self.rollback_buf.flush();
         self.hide_cursor();
         self.draw_rollback(1);
@@ -344,7 +344,7 @@ where
         // nothing to do
     }
 
-    async fn update_text_area_size(&mut self, _n_cols: usize, _n_rows: usize) {
+    async fn update_text_area_size(&mut self, _n_cols: usize, _nrows: usize) {
         // Text area size depends only on the device.      
     }
 }
