@@ -2,7 +2,7 @@ use rand::RngExt;
 
 fn main() {
     let mut buf = [0u8; 64];
-    let mut wrapped_round_buf = edline::WrappedRoundBuffer::new(&mut buf, 8);
+    let mut wrapped_round_buf = edline::WrappedRoundBuffer::new(&mut buf, 32);
     print_report_without_assert(&wrapped_round_buf.round_buf());
     wrapped_round_buf.push(&[b'0'; 17]).unwrap();
     print_report_without_assert(&wrapped_round_buf.round_buf());
@@ -10,15 +10,22 @@ fn main() {
     print_report_without_assert(&wrapped_round_buf.round_buf());
     wrapped_round_buf.push(&[b'2'; 17]).unwrap();
     print_report_without_assert(&wrapped_round_buf.round_buf());
-    wrapped_round_buf.flush();
-    print_report_without_assert(&wrapped_round_buf.round_buf());
     wrapped_round_buf.push(&[b'3'; 17]).unwrap();
-    wrapped_round_buf.push(b"\n").unwrap();
     print_report_without_assert(&wrapped_round_buf.round_buf());
-    wrapped_round_buf.push(b"44444444444444444\n").unwrap();
-    print_report_without_assert(&wrapped_round_buf.round_buf());
-    wrapped_round_buf.push(b"5555555555\n6666666666\n7777777777\n").unwrap();
-    print_report_without_assert(&wrapped_round_buf.round_buf());
+    //print_report_without_assert(&wrapped_round_buf.round_buf());
+    //wrapped_round_buf.push(&[b'1'; 17]).unwrap();
+    //print_report_without_assert(&wrapped_round_buf.round_buf());
+    //wrapped_round_buf.push(&[b'2'; 17]).unwrap();
+    //print_report_without_assert(&wrapped_round_buf.round_buf());
+    //wrapped_round_buf.flush();
+    //print_report_without_assert(&wrapped_round_buf.round_buf());
+    //wrapped_round_buf.push(&[b'3'; 17]).unwrap();
+    //wrapped_round_buf.push(b"\n").unwrap();
+    //print_report_without_assert(&wrapped_round_buf.round_buf());
+    //wrapped_round_buf.push(b"44444444444444444\n").unwrap();
+    //print_report_without_assert(&wrapped_round_buf.round_buf());
+    //wrapped_round_buf.push(b"5555555555\n6666666666\n7777777777\n").unwrap();
+    //print_report_without_assert(&wrapped_round_buf.round_buf());
 }
 
 fn main2() {
@@ -91,7 +98,7 @@ pub fn print_report_without_assert(round_buf: &edline::RoundBuffer) {
 
 pub fn print_buf(round_buf: &edline::RoundBuffer) {
     const NCOLS: usize = 16;
-    println!("first:0x{:04x} last:0x{:04x} write:0x{:04x} count:{}",
+    println!("Top:0x{:04x} Bottom:0x{:04x} Write:0x{:04x} count:{}",
         round_buf.ibyte_top(), round_buf.ibyte_bottom(), round_buf.ibyte_write(), round_buf.count());
     let mut ibyte = 0;
     for chunk in round_buf.buf().chunks(NCOLS) {

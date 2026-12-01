@@ -178,11 +178,11 @@ impl<'a> RoundBuffer<'a> {
     }
 }
 
-#[cfg(false)]
+#[cfg(true)]
 impl<'a> RoundBuffer<'a> {
     pub fn print_buf(&self) {
         const NCOLS: usize = 16;
-        println!("first:0x{:04x} last:0x{:04x} write:0x{:04x} count:{}",
+        println!("Top:0x{:04x} Bottom:0x{:04x} Write:0x{:04x} count:{}",
             self.ibyte_top(), self.ibyte_bottom(), self.ibyte_write(), self.count());
         let mut ibyte = 0;
         for chunk in self.buf().chunks(NCOLS) {

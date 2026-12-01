@@ -292,7 +292,7 @@ where
                 utf8_acc.reset();
             }
         }
-        //self.rollback_buf.round_buf().print_buf();
+        self.rollback_buf.round_buf().print_buf();
         //self.rollback_buf.flush();
         self.hide_cursor();
         self.draw_rollback(1);
