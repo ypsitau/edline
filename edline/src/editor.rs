@@ -212,7 +212,7 @@ impl<'a, OutputT: Output> Editor<'a, OutputT> {
         self.nbytes_prompt = nbytes_prompt_new;
     }
 
-    pub async fn init(&mut self) {
+    pub async fn begin(&mut self) {
         self.ibyte_cur = 0;
         self.ibyte_end = 0;
         self.ibyte_completion = Self::IBYTE_NONE;
@@ -631,8 +631,7 @@ pub async fn simple_task(mut editor: Editor<'_, impl Output>,
     let mut sbuf_completion: heapless::String<128> = heapless::String::new();
     let mut sbuf = String::<128>::new();
     let mut cnt_completition = 0;
-    editor.init().await;
-    editor.set_prompt("> ");
+    editor.begin().await;
     loop {
         let key = editor.read_key(&mut reader).await;
         if let Ok(key) = key {

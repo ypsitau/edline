@@ -261,15 +261,15 @@ where
                     self.icol = 0;
                     self.irow += 1;
                 } else {
-                    let i_col_next = self.icol + UnicodeWidthStr::width(s) as i32;
-                    if i_col_next >= self.ncols {
+                    let icol_next = self.icol + UnicodeWidthStr::width(s) as i32;
+                    if icol_next >= self.ncols {
                         self.icol = 0;
                         self.irow += 1;
                     }
                     let pt = self.calc_point(self.icol, self.irow);
                     eg::text::Text::with_text_style(s, pt, self.character_style, self.text_style)
                         .draw(&mut self.target).ok();
-                    self.icol = i_col_next;
+                    self.icol = icol_next;
                 }
                 self.utf8_acc.reset();
                 self.char_attr_prev.clone_from(&self.char_attr);

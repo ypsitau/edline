@@ -32,8 +32,9 @@ async fn main(_spawner: emb::executor::Spawner) {
         static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
         CELL.init([0; 1024])
     };
-    let editor = edline::with_console(edline::tag::CharAttrMonoColor,
+    let mut editor = edline::with_console(edline::tag::CharAttrMonoColor,
         line_buf, history_buf, board.uart_tx, config);
+    editor.set_prompt("> ");
     edline::simple_task(editor, key_reader, false).await;
 }
 
