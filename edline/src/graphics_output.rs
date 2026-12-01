@@ -109,7 +109,7 @@ where
                 .background_color(config.background_color).build(),
             text_style: eg::text::TextStyleBuilder::new()
                 .alignment(eg::text::Alignment::Left).baseline(eg::text::Baseline::Top).build(),
-            rollback_buf: WrappedRoundBuffer::new(rollback_buf, ncols as usize),
+            rollback_buf: WrappedRoundBuffer::new(rollback_buf, ncols as usize * (1 + CharAttr::NBYTES)),
             config,
             delay,
             fn_refresh,
