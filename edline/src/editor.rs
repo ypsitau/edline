@@ -354,6 +354,25 @@ impl<'a, OutputT: Output> Editor<'a, OutputT> {
         &line_buf[ibyte_start..ibyte_start + nbytes_copy]
     }
 
+    #[cfg(false)]
+    pub fn read_result_str2(&self, result_str: &mut str) -> usize {
+        let mut nbytes = 0;
+        let mut utf8_acc = Utf8Accumulator::new();
+        let mut ibyte_char_attr = 0;
+        for byte in self.get_result() {
+            if ibyte_char_attr < OutputT::CharAttr::NBYTES {
+                ibyte_char_attr += 1;
+            } else if utf8_acc.push(*byte) {
+                let s = utf8_acc.get_result();
+                result_str[nbytes..nbytes + s.len()].copy_from_slice(s.as_bytes());
+                nbytes += s.len();
+                utf8_acc.reset();
+                ibyte_char_attr = 0;
+            }
+        }
+        nbytes
+    }
+
     pub fn read_result_str<const N: usize>(&self, result_str: &mut String::<N>) -> Result<(), heapless::CapacityError> {
         result_str.clear();
         let mut utf8_acc = Utf8Accumulator::new();
