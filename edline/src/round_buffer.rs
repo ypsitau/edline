@@ -49,12 +49,9 @@ impl<'a> RoundBuffer<'a> {
 
     fn append(&mut self, src: &[u8], set_terminator: bool) {
         assert!(src.len() + 1 <= self.capacity());
-        println!("Append: src.len() = {}, set_terminator = {}, top = 0x{:04x}, bottom = 0x{:04x}, write = 0x{:04x}",
-            src.len(), set_terminator, self.ibyte_top, self.ibyte_bottom, self.ibyte_write);
         let mut offset_write_end = self.ibyte_write + src.len();
         if set_terminator { offset_write_end += 1; }
         if offset_write_end <= self.buf.len() {
-            println!("Append within buffer: offset_write_end = 0x{:04x}", offset_write_end);
             if self.buf_full {
                 while self.ibyte_write <= self.ibyte_top && self.ibyte_top < offset_write_end && self.n_items > 0 {
                     let mut idx = self.ibyte_top;
@@ -76,7 +73,6 @@ impl<'a> RoundBuffer<'a> {
                 self.ibyte_write = offset_write_end;
             }
         } else {
-            println!("Append wrapping around: offset_write_end = 0x{:04x}", offset_write_end);
             self.buf_full = true;
             let nbytes_copy = self.buf.len() - self.ibyte_write;
             let nbytes_rest = src.len() - nbytes_copy;
