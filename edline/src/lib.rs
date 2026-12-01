@@ -8,35 +8,38 @@
 //! use static_cell::StaticCell;
 //! use heapless::String;
 //!
-//! pub async fn simple_task_console(writer: impl io_async::Write, mut reader: impl io_async::Read) {
-//!    let mut sbuf_result: heapless::String<128> = heapless::String::new();
-//!    let line_buf = {
-//!        const BUFSIZE: usize = 128;
-//!        static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
-//!        STATIC_CELL.init([0u8; BUFSIZE])
-//!    };
-//!    let history_buf = {
-//!        const BUFSIZE: usize = 1024;
-//!        static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
-//!        STATIC_CELL.init([0u8; BUFSIZE])
-//!    };
-//!    let config = edline::ConsoleConfig::default();
-//!    let mut key_reader = serkey::Reader::new(reader);
-//!    let mut editor = edline::with_console(edline::tag::CharAttrMonoColor, line_buf, history_buf, writer, config);
-//!    editor.set_prompt("> ");
-//!    editor.begin().await;
-//!    loop {
-//!        let key = editor.read_key(&mut key_reader).await;
-//!        if let Ok(key) = key {
-//!            match editor.process_key(key).await {
-//!                edline::Event::Entered => {
-//!                    editor.read_result_str(&mut sbuf_result).ok();
-//!                    editor.print(&sbuf_result).await;
-//!                }
-//!                _ => {}
-//!            }
-//!        }
-//!    }
+//! pub async fn simple_task_console(
+//!     writer: impl io_async::Write,
+//!     mut reader: impl io_async::Read,
+//! ) {
+//!     let mut sbuf_result: heapless::String<128> = heapless::String::new();
+//!     let line_buf = {
+//!         const BUFSIZE: usize = 128;
+//!         static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
+//!         STATIC_CELL.init([0u8; BUFSIZE])
+//!     };
+//!     let history_buf = {
+//!         const BUFSIZE: usize = 1024;
+//!         static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
+//!         STATIC_CELL.init([0u8; BUFSIZE])
+//!     };
+//!     let config = edline::ConsoleConfig::default();
+//!     let mut key_reader = serkey::Reader::new(reader);
+//!     let mut editor = edline::with_console(edline::tag::CharAttrMonoColor, line_buf, history_buf, writer, config);
+//!     editor.set_prompt("> ");
+//!     editor.begin().await;
+//!     loop {
+//!         let key = editor.read_key(&mut key_reader).await;
+//!         if let Ok(key) = key {
+//!             match editor.process_key(key).await {
+//!                 edline::Event::Entered => {
+//!                     editor.read_result_str(&mut sbuf_result).ok();
+//!                     editor.print(&sbuf_result).await;
+//!                 }
+//!                 _ => {}
+//!             }
+//!         }
+//!     }
 //! }
 //! ```
 
