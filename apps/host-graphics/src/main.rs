@@ -57,7 +57,7 @@ async fn main() { //-> Result<(), core::convert::Infallible> {
         STATIC_CELL.init([0u8; BUFSIZE])
     };
     let rollback_buf = {
-        const BUFSIZE: usize = 128;
+        const BUFSIZE: usize = 1024;
         static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
         STATIC_CELL.init([0u8; BUFSIZE])
     };
