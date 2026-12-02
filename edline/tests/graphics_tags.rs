@@ -1,6 +1,6 @@
 use edline::{
     CharAttr16Colors, CharAttr16ColorsDeco, CharAttr256Colors, CharAttr256ColorsDeco,
-    CharAttrMonoColor, CharAttrMonoColorDeco, Editor, GraphicsConfig, Output, tag, with_graphics,
+    CharAttrMonoColor, CharAttrMonoColorDeco, Terminal, GraphicsConfig, Output, tag, with_graphics,
 };
 use embedded_graphics::{mock_display::MockDisplay, pixelcolor::Rgb888};
 use embedded_hal_async::delay::DelayNs;
@@ -14,7 +14,7 @@ impl DelayNs for TestDelay {
     async fn delay_ns(&mut self, _ns: u32) {}
 }
 
-fn assert_attr<Attr, O: Output<CharAttr = Attr>>(_editor: &Editor<'_, O>)
+fn assert_attr<Attr, O: Output<CharAttr = Attr>>(_terminal: &Terminal<'_, O>)
 where
     Attr: edline::CharAttr,
 {
@@ -27,7 +27,7 @@ fn graphics_tags_infer_the_character_attribute() {
             let mut line_buf = [0; 16];
             let mut history_buf = [0; 128];
             let mut rollback_buf = [0; 128];
-            let editor = with_graphics(
+            let terminal = with_graphics(
                 $tag,
                 &mut line_buf,
                 &mut history_buf,
@@ -37,7 +37,7 @@ fn graphics_tags_infer_the_character_attribute() {
                 TestDelay,
                 |target| target.set_allow_overdraw(true),
             );
-            assert_attr::<$attr, _>(&editor);
+            assert_attr::<$attr, _>(&terminal);
         }};
     }
 
@@ -123,14 +123,14 @@ fn simple_tasks_use_the_attribute_selected_by_the_tag() {
     let mut buffer = [0; 128];
     let mut line_buf = [0; 128];
     let mut history_buf = [0; 1024];
-    let editor = edline::with_console(
+    let terminal = edline::with_console(
         PhantomData::<TrackedAttr>,
         &mut line_buf,
         &mut history_buf,
         &mut buffer[..],
         edline::ConsoleConfig::default().query_text_area_size(false),
     );
-    let console = edline::simple_task(editor, BreakReader, true);
+    let console = edline::simple_task(terminal, BreakReader, true);
     let mut console = std::pin::pin!(console);
     let mut context = Context::from_waker(Waker::noop());
     assert!(matches!(
@@ -144,7 +144,7 @@ fn simple_tasks_use_the_attribute_selected_by_the_tag() {
     let mut line_buf = [0; 128];
     let mut history_buf = [0; 1024];
     let mut rollback_buf = [0; 1024];
-    let editor = edline::with_graphics(
+    let terminal = edline::with_graphics(
         PhantomData::<TrackedAttr>,
         &mut line_buf,
         &mut history_buf,
@@ -154,7 +154,7 @@ fn simple_tasks_use_the_attribute_selected_by_the_tag() {
         TestDelay,
         |_| {},
     );
-    let graphics = edline::simple_task(editor, BreakReader, true);
+    let graphics = edline::simple_task(terminal, BreakReader, true);
     let mut graphics = std::pin::pin!(graphics);
     assert!(matches!(
         graphics.as_mut().poll(&mut context),

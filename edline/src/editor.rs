@@ -28,12 +28,12 @@ pub fn with_console<'a, CharAttr>(
     history_buf: &'a mut [u8],
     writer: impl io_async::Write,
     config: ConsoleConfig,
-) -> Editor<'a, impl Output<CharAttr = CharAttr>>
+) -> Terminal<'a, impl Output<CharAttr = CharAttr>>
 where
     CharAttr: char_attr::CharAttr,
 {
     let output = ConsoleOutput::new(writer, config);
-    Editor::new(line_buf, history_buf, output)
+    Terminal::new(line_buf, history_buf, output)
 }
 
 pub fn with_graphics<'a, CharAttr, DrawTarget>(
@@ -45,14 +45,14 @@ pub fn with_graphics<'a, CharAttr, DrawTarget>(
     config: GraphicsConfig<DrawTarget::Color>,
     delay: impl hal_async::delay::DelayNs,
     fn_refresh: impl FnMut(&mut DrawTarget),
-) -> Editor<'a, impl Output<CharAttr = CharAttr>>
+) -> Terminal<'a, impl Output<CharAttr = CharAttr>>
 where
     CharAttr: char_attr::CharAttr,
     DrawTarget: eg::draw_target::DrawTarget,
     DrawTarget::Color: From<eg::pixelcolor::Rgb888>,
 {
     let output = GraphicsOutput::new(target, rollback_buf, config, delay, fn_refresh);
-    Editor::new(line_buf, history_buf, output)
+    Terminal::new(line_buf, history_buf, output)
 }
 
 //-----------------------------------------------------------------------------
@@ -136,9 +136,9 @@ impl DummyConfig {
 }
 
 //-----------------------------------------------------------------------------
-// Editor
+// Terminal
 //-----------------------------------------------------------------------------
-pub struct Editor<'a, OutputT: Output> {
+pub struct Terminal<'a, OutputT: Output> {
     line_buf_whole: &'a mut [u8],
     history_buf: RoundBuffer<'a>,
     marker_for_history: RoundBufferMarker,
@@ -153,7 +153,7 @@ pub struct Editor<'a, OutputT: Output> {
     char_attr_completion: OutputT::CharAttr,
 }
 
-impl<'a, OutputT: Output> Editor<'a, OutputT> {
+impl<'a, OutputT: Output> Terminal<'a, OutputT> {
     const IBYTE_NONE: usize = usize::MAX;
 
     pub fn new(line_buf_whole: &'a mut [u8], history_buf: &'a mut [u8], output: OutputT) -> Self {
@@ -624,44 +624,44 @@ impl<'a, OutputT: Output> Editor<'a, OutputT> {
 //-----------------------------------------------------------------------------
 // Simple task
 //-----------------------------------------------------------------------------
-pub async fn simple_task(mut editor: Editor<'_, impl Output>,
+pub async fn simple_task(mut terminal: Terminal<'_, impl Output>,
     mut key_reader: impl keycode::ReadKey, enable_break: bool)
 {
     let mut sbuf_result: heapless::String<128> = heapless::String::new();
     let mut sbuf_completion: heapless::String<128> = heapless::String::new();
     let mut sbuf = String::<128>::new();
     let mut cnt_completition = 0;
-    editor.begin().await;
+    terminal.begin().await;
     loop {
-        let key = editor.read_key(&mut key_reader).await;
+        let key = terminal.read_key(&mut key_reader).await;
         if let Ok(key) = key {
             if enable_break {
                 if let serkey::Key::CookedCtrl(serkey::Ctrl::C) = key { break; }
             }
-            match editor.process_key(key).await {
+            match terminal.process_key(key).await {
                 Event::Entered => {
-                    editor.read_result_str(&mut sbuf_result).ok();
+                    terminal.read_result_str(&mut sbuf_result).ok();
                     sbuf.clear();
                     write!(sbuf, "Result: {}\r\n", sbuf_result).ok();
-                    editor.print(&sbuf).await;
+                    terminal.print(&sbuf).await;
                 }
                 Event::ReqCompletionFirst => {
                     cnt_completition = 0;
                     sbuf_completion.clear();
                     write!(sbuf_completion, "{}", cnt_completition).ok();
-                    editor.fulfill_completion(&sbuf_completion).await;
+                    terminal.fulfill_completion(&sbuf_completion).await;
                 }
                 Event::ReqCompletionPrev => {
                     cnt_completition -= 1;
                     sbuf_completion.clear();
                     write!(sbuf_completion, "{}", cnt_completition).ok();
-                    editor.fulfill_completion(&sbuf_completion).await;
+                    terminal.fulfill_completion(&sbuf_completion).await;
                 }
                 Event::ReqCompletionNext => {
                     cnt_completition += 1;
                     sbuf_completion.clear();
                     write!(sbuf_completion, "{}", cnt_completition).ok();
-                    editor.fulfill_completion(&sbuf_completion).await;
+                    terminal.fulfill_completion(&sbuf_completion).await;
                 }
                 Event::None => {}
             }

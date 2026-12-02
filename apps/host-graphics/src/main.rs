@@ -61,11 +61,11 @@ async fn main() { //-> Result<(), core::convert::Infallible> {
         static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
         STATIC_CELL.init([0u8; BUFSIZE])
     };
-    let mut editor = edline::with_graphics(edline::tag::CharAttrMonoColor,
+    let mut terminal = edline::with_graphics(edline::tag::CharAttrMonoColor,
         line_buf, history_buf, rollback_buf, target, config, ThreadDelay,
         |target| request_update(&update_sender, target));
-    editor.set_prompt("> ");
-    let task_edline = edline::simple_task(editor, key_reader, true);
+    terminal.set_prompt("> ");
+    let task_edline = edline::simple_task(terminal, key_reader, true);
     tokio::select! {
         _ = task_window => {}
         _ = task_edline => {}

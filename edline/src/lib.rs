@@ -25,16 +25,16 @@
 //!     };
 //!     let config = edline::ConsoleConfig::default();
 //!     let mut key_reader = serkey::Reader::new(reader);
-//!     let mut editor = edline::with_console(edline::tag::CharAttrMonoColor, line_buf, history_buf, writer, config);
-//!     editor.set_prompt("> ");
-//!     editor.begin().await;
+//!     let mut terminal = edline::with_console(edline::tag::CharAttrMonoColor, line_buf, history_buf, writer, config);
+//!     terminal.set_prompt("> ");
+//!     terminal.begin().await;
 //!     loop {
-//!         let key = editor.read_key(&mut key_reader).await;
+//!         let key = terminal.read_key(&mut key_reader).await;
 //!         if let Ok(key) = key {
-//!             match editor.process_key(key).await {
+//!             match terminal.process_key(key).await {
 //!                 edline::Event::Entered => {
-//!                     editor.read_result_str(&mut sbuf_result).ok();
-//!                     editor.print(&sbuf_result).await;
+//!                     terminal.read_result_str(&mut sbuf_result).ok();
+//!                     terminal.print(&sbuf_result).await;
 //!                 }
 //!                 _ => {}
 //!             }
