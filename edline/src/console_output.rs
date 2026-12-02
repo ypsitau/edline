@@ -2,7 +2,7 @@ use heapless::String;
 use core::fmt::Write as _;
 use embedded_io_async as io_async;
 use unicode_width::UnicodeWidthStr;
-use crate::editor::BaseConfig;
+use crate::terminal::BaseConfig;
 use crate::char_attr;
 use crate::utf8_accumulator::Utf8Accumulator;
 
@@ -57,7 +57,7 @@ impl<Writer: io_async::Write, CharAttr: char_attr::CharAttr> ConsoleOutput<Write
     }
 }
 
-impl<Writer: io_async::Write, CharAttr: char_attr::CharAttr> crate::editor::Output for ConsoleOutput<Writer, CharAttr> {
+impl<Writer: io_async::Write, CharAttr: char_attr::CharAttr> crate::terminal::Output for ConsoleOutput<Writer, CharAttr> {
     type Error = Writer::Error;
     type CharAttr = CharAttr;
 

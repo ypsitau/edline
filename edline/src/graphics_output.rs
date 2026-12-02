@@ -2,7 +2,7 @@ use embedded_hal_async as hal_async;
 use embedded_graphics as eg;
 use embedded_graphics::prelude::*;
 use unicode_width::UnicodeWidthStr;
-use crate::editor::BaseConfig;
+use crate::terminal::BaseConfig;
 use crate::char_attr;
 use crate::round_buffer::{WrappedRoundBuffer, RoundBufferMarker};
 use crate::utf8_accumulator::Utf8Accumulator;
@@ -223,7 +223,7 @@ where
     }
 }
 
-impl<DrawTarget, DelayNs, FnRefresh, CharAttr> crate::editor::Output
+impl<DrawTarget, DelayNs, FnRefresh, CharAttr> crate::terminal::Output
     for GraphicsOutput<'_, DrawTarget, DelayNs, FnRefresh, CharAttr>
 where
     DrawTarget: eg::draw_target::DrawTarget,

@@ -28,7 +28,7 @@ async fn main() -> std::io::Result<()> {
         static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
         STATIC_CELL.init([0u8; BUFSIZE])
     };
-    let mut terminal = edline::with_console(edline::tag::CharAttr16ColorsDeco, line_buf, history_buf, stdout, config);
+    let mut terminal = edline::with_console(edline::tag::CharAttrMonoColor, line_buf, history_buf, stdout, config);
     terminal.set_prompt("> ");
     edline::simple_task(terminal, key_reader, true).await;
     crossterm::terminal::disable_raw_mode()?;

@@ -45,7 +45,7 @@
 
 #![no_std]
 
-mod editor;
+mod terminal;
 mod color;
 mod char_attr;
 mod round_buffer;
@@ -53,6 +53,6 @@ mod console_output;
 mod graphics_output;
 mod utf8_accumulator;
 
-pub use editor::*;
+pub use terminal::*;
 pub use round_buffer::{RoundBuffer, RoundBufferMarker, WrappedRoundBuffer};
 pub use color::Color;
