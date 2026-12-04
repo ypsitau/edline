@@ -192,7 +192,7 @@ impl CharAttr for CharAttrMonoColorDeco {
 
     fn put_byte(&mut self, _ibyte: usize, _byte: u8) {}
 
-    fn get_bytes(&self) -> &[u8] { &[] }
+    fn get_bytes(&self) -> &[u8] { &self.buf }
 
     fn get_color_fg(&self) -> Color { Color::BLACK }
 
