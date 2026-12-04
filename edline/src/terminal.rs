@@ -145,8 +145,8 @@ pub struct Terminal<'a, OutputT: Output> {
     output: OutputT,
     ibyte_cur: usize,
     ibyte_end: usize,
+    ibyte_end_entered: usize,
     ibyte_completion: usize,
-    range_result: (usize, usize),
     first_of_line: bool,
     nbytes_prompt: usize,
     char_attr_insert: OutputT::CharAttr,
@@ -165,8 +165,8 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
             output,
             ibyte_cur: 0,
             ibyte_end: 0,
+            ibyte_end_entered: 0,
             ibyte_completion: Self::IBYTE_NONE,
-            range_result: (0, 0),
             first_of_line: true,
             nbytes_prompt: 0,
             char_attr_insert: OutputT::CharAttr::new(),
@@ -215,8 +215,8 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
     pub async fn begin(&mut self) {
         self.ibyte_cur = 0;
         self.ibyte_end = 0;
+        self.ibyte_end_entered = 0;
         self.ibyte_completion = Self::IBYTE_NONE;
-        self.range_result = (0, 0);
         self.first_of_line = true;
         self.output.init().await;
         self.output.query_text_area_size().await;
@@ -226,7 +226,7 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
         //println!("Received key: {:?}", key);
         let mut event = Event::None;
         let mut history_operation = false;
-        self.range_result = (0, 0);
+        self.ibyte_end_entered = 0;
         match key {
             serkey::Key::CookedChar(c) => {
                 self.commit_completion().await; self.insert_char(c).await; }
@@ -348,17 +348,29 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
     }
 
     pub fn get_result(&self) -> &[u8] {
-        let line_buf = &self.line_buf_whole[self.nbytes_prompt..];
-        let (ibyte_start, ibyte_end) = self.range_result;
-        let nbytes_copy = (ibyte_end - ibyte_start).min(line_buf.len());
-        &line_buf[ibyte_start..ibyte_start + nbytes_copy]
+        let line_buf = &self.line_buf_whole[self.nbytes_prompt..self.nbytes_prompt + self.ibyte_end_entered];
+        Self::strip(&line_buf)
     }
 
-    pub fn read_result_str<const N: usize>(&self, result_str: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+    pub fn get_completion_hint(&self) -> &[u8] {
+        let line_buf = &self.line_buf_whole[self.nbytes_prompt..self.nbytes_prompt + self.ibyte_end];
+        let ibyte_start = Self::seek_ibyte_strip_start(&line_buf);
+        &line_buf[ibyte_start..self.ibyte_completion]
+    }
+
+    pub fn read_result_str<const N: usize>(&self, s: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+        Self::extract_str(self.get_result(), s)
+    }
+
+    pub fn read_completion_hint_str<const N: usize>(&self, s: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+        Self::extract_str(self.get_completion_hint(), s)
+    }
+
+    pub fn extract_str<const N: usize>(buf: &[u8], result_str: &mut String::<N>) -> Result<(), heapless::CapacityError> {
         result_str.clear();
         let mut utf8_acc = Utf8Accumulator::new();
         let mut ibyte_char_attr = 0;
-        for byte in self.get_result() {
+        for byte in buf {
             if ibyte_char_attr < OutputT::CharAttr::NBYTES {
                 ibyte_char_attr += 1;
             } else if utf8_acc.push(*byte) {
@@ -376,18 +388,17 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
     }
 
     pub async fn enter(&mut self) {
-        let line_buf = &self.line_buf_whole[self.nbytes_prompt..];
-        let (ibyte_start, ibyte_end) = Self::strip(&line_buf[..self.ibyte_end]);
-        let line_buf_stripped = &line_buf[ibyte_start..ibyte_end];
-        if ibyte_start != ibyte_end {
+        let line_buf = &self.line_buf_whole[self.nbytes_prompt..self.nbytes_prompt + self.ibyte_end];
+        let line_buf_stripped = Self::strip(&line_buf);
+        if !line_buf_stripped.is_empty() {
             let mut marker = RoundBufferMarker::new();
             if !(self.history_buf.seek_item_prev(&mut marker) &&
                     self.history_buf.is_item_equal(marker, line_buf_stripped)) {
                 self.history_buf.push(&line_buf_stripped).unwrap();
             }
         }
-        self.range_result = (ibyte_start, ibyte_end);
         self.output.new_line(&self.line_buf_whole[..self.nbytes_prompt + self.ibyte_end]).await;
+        self.ibyte_end_entered = self.ibyte_end;
         self.ibyte_cur = 0;
         self.ibyte_end = 0;
         self.first_of_line = true;
@@ -598,25 +609,28 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
         width
     }
 
-    fn strip(buf: &[u8]) -> (usize, usize) {
-        fn is_skippable(byte: u8) -> bool {
-            byte == 0x00 || byte == b' ' || byte == b'\t' || byte == b'\n' || byte == b'\r'
+    fn is_to_be_stripped(byte: u8) -> bool {
+        byte == 0x00 || byte == b' ' || byte == b'\t' || byte == b'\n' || byte == b'\r'
+    }
+
+    fn strip(buf: &[u8]) -> &[u8] {
+        &buf[Self::seek_ibyte_strip_start(buf)..Self::seek_ibyte_strip_end(buf)]
+    }
+
+    fn seek_ibyte_strip_start(buf: &[u8]) -> usize {
+        let mut ibyte = 0;
+        while ibyte + OutputT::CharAttr::NBYTES < buf.len() && Self::is_to_be_stripped(buf[ibyte + OutputT::CharAttr::NBYTES]) {
+            ibyte += OutputT::CharAttr::NBYTES + 1;
         }
-        let ibyte_start = {
-            let mut ibyte = 0;
-            while ibyte + OutputT::CharAttr::NBYTES < buf.len() && is_skippable(buf[ibyte + OutputT::CharAttr::NBYTES]) {
-                ibyte += OutputT::CharAttr::NBYTES + 1;
-            }
-            ibyte
-        };
-        let ibyte_end = {
-            let mut ibyte = buf.len();
-            while ibyte >= OutputT::CharAttr::NBYTES + 1 && is_skippable(buf[ibyte - 1]) {
-                ibyte -= OutputT::CharAttr::NBYTES + 1;
-            }
-            ibyte
-        };
-        (ibyte_start, ibyte_end)
+        ibyte
+    }
+
+    fn seek_ibyte_strip_end(buf: &[u8]) -> usize {
+        let mut ibyte = buf.len();
+        while ibyte >= OutputT::CharAttr::NBYTES + 1 && Self::is_to_be_stripped(buf[ibyte - 1]) {
+            ibyte -= OutputT::CharAttr::NBYTES + 1;
+        }
+        ibyte
     }
 }
 

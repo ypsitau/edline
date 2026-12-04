@@ -9,12 +9,13 @@ repository = "https://github.com/ypsitau/edline"
 readme = { workspace = true }
 
 [dependencies]
+serkey = { workspace = true }
+embedded-keycode = { workspace = true }
+
 embedded-hal-async = { workspace = true }
 embedded-io-async = { workspace = true }
 heapless = { workspace = true }
 static_cell = { workspace = true }
-embedded-keycode = { workspace = true }
-serkey = { workspace = true }
 unicode-width = { workspace = true }
 
 embedded-graphics = { workspace = true }
