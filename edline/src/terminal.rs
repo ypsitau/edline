@@ -662,19 +662,19 @@ pub async fn simple_task(mut terminal: Terminal<'_, impl Output>,
                 Event::ReqCompletionFirst => {
                     cnt_completition = 0;
                     sbuf_completion.clear();
-                    write!(sbuf_completion, "{}", cnt_completition).ok();
+                    write!(sbuf_completion, "{:08}", cnt_completition).ok();
                     terminal.fulfill_completion(&sbuf_completion).await;
                 }
                 Event::ReqCompletionPrev => {
                     cnt_completition -= 1;
                     sbuf_completion.clear();
-                    write!(sbuf_completion, "{}", cnt_completition).ok();
+                    write!(sbuf_completion, "{:08}", cnt_completition).ok();
                     terminal.fulfill_completion(&sbuf_completion).await;
                 }
                 Event::ReqCompletionNext => {
                     cnt_completition += 1;
                     sbuf_completion.clear();
-                    write!(sbuf_completion, "{}", cnt_completition).ok();
+                    write!(sbuf_completion, "{:08}", cnt_completition).ok();
                     terminal.fulfill_completion(&sbuf_completion).await;
                 }
                 Event::None => {}
