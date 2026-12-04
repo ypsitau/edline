@@ -484,10 +484,18 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
         let mut ibyte = ibyte_start;
         while ibyte < ibyte_end {
             line_buf[ibyte..ibyte + OutputT::CharAttr::NBYTES].copy_from_slice(char_attr.get_bytes());
-            ibyte += OutputT::CharAttr::NBYTES + 1;
-            while ibyte < ibyte_end && line_buf[ibyte] & 0b1100_0000 == 0b1000_0000 {
+            ibyte += OutputT::CharAttr::NBYTES;
+            if ibyte < self.ibyte_end && line_buf[ibyte] & 0b1000_0000 == 0b0000_0000 {
                 ibyte += 1;
+            } else {
+                ibyte += 1;
+                while ibyte < self.ibyte_end && line_buf[ibyte] & 0b1100_0000 == 0b1000_0000 {
+                    ibyte += 1;
+                }
             }
+            //while ibyte < ibyte_end && line_buf[ibyte] & 0b1100_0000 == 0b1000_0000 {
+            //    ibyte += 1;
+            //}
         }
     }
 
@@ -554,10 +562,15 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
 
     pub async fn move_cursor_right(&mut self) -> bool {
         if self.ibyte_cur >= self.ibyte_end { return false; }
-        let mut ibyte_next = self.ibyte_cur + OutputT::CharAttr::NBYTES + 1;
+        let mut ibyte_next = self.ibyte_cur + OutputT::CharAttr::NBYTES;
         let line_buf = &self.line_buf_whole[self.nbytes_prompt..];
-        while ibyte_next < self.ibyte_end && line_buf[ibyte_next] & 0b1100_0000 == 0b1000_0000 {
+        if ibyte_next < self.ibyte_end && line_buf[ibyte_next] & 0b1000_0000 == 0b0000_0000 {
             ibyte_next += 1;
+        } else {
+            ibyte_next += 1;
+            while ibyte_next < self.ibyte_end && line_buf[ibyte_next] & 0b1100_0000 == 0b1000_0000 {
+                ibyte_next += 1;
+            }
         }
         self.output.move_cursor_right_n(self.calc_width(self.ibyte_cur, ibyte_next)).await;
         self.ibyte_cur = ibyte_next;
@@ -581,11 +594,19 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
 
     pub fn delete_char_from_buf(&mut self, ibyte: usize) -> usize {
         if ibyte >= self.ibyte_end { return 0; }
-        let mut nbytes_delete = OutputT::CharAttr::NBYTES + 1;
+        let mut nbytes_delete = OutputT::CharAttr::NBYTES;
         let line_buf = &mut self.line_buf_whole[self.nbytes_prompt..];
-        while ibyte + nbytes_delete < self.ibyte_end && line_buf[ibyte + nbytes_delete] & 0b1100_0000 == 0b1000_0000 {
+        if ibyte + nbytes_delete < self.ibyte_end && line_buf[ibyte + nbytes_delete] & 0b1000_0000 == 0b0000_0000 {
             nbytes_delete += 1;
+        } else {
+            nbytes_delete += 1;
+            while ibyte + nbytes_delete < self.ibyte_end && line_buf[ibyte + nbytes_delete] & 0b1100_0000 == 0b1000_0000 {
+                nbytes_delete += 1;
+            }
         }
+        //while ibyte + nbytes_delete < self.ibyte_end && line_buf[ibyte + nbytes_delete] & 0b1100_0000 == 0b1000_0000 {
+        //    nbytes_delete += 1;
+        //}
         line_buf.copy_within(ibyte + nbytes_delete..self.ibyte_end, ibyte);
         self.ibyte_end -= nbytes_delete;
         nbytes_delete
