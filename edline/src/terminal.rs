@@ -425,9 +425,9 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
         self.output.delete_to_line_end().await;
     }
 
-    pub async fn fulfill_completion(&mut self, s: &str) {
+    pub async fn fulfill_completion(&mut self, completion: &str) {
         if self.ibyte_completion == Self::IBYTE_NONE { return; }
-        let nbytes_inserted = s.len() + s.chars().count() * OutputT::CharAttr::NBYTES;
+        let nbytes_inserted = completion.len() + completion.chars().count() * OutputT::CharAttr::NBYTES;
         let ibyte_end = self.ibyte_completion + nbytes_inserted;
         let line_buf = &self.line_buf_whole[self.nbytes_prompt..];
         if ibyte_end > line_buf.len() { return; }
@@ -435,7 +435,7 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
         let line_buf = &mut self.line_buf_whole[self.nbytes_prompt..];
         let mut utf8_acc = Utf8Accumulator::new();
         let mut ibyte_dst = self.ibyte_completion;
-        for byte in s.as_bytes() {
+        for byte in completion.as_bytes() {
             if utf8_acc.push(*byte) {
                 line_buf[ibyte_dst..ibyte_dst + OutputT::CharAttr::NBYTES]
                     .copy_from_slice(self.char_attr_completion.get_bytes());
