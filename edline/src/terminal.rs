@@ -358,16 +358,16 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
         &line_buf[ibyte_start..self.ibyte_completion]
     }
 
-    pub fn read_result_str<const N: usize>(&self, s: &mut String::<N>) -> Result<(), heapless::CapacityError> {
-        Self::extract_str(self.get_result(), s)
+    pub fn read_result_str<const N: usize>(&self, sbuf: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+        Self::extract_str(self.get_result(), sbuf)
     }
 
-    pub fn read_completion_hint_str<const N: usize>(&self, s: &mut String::<N>) -> Result<(), heapless::CapacityError> {
-        Self::extract_str(self.get_completion_hint(), s)
+    pub fn read_completion_hint_str<const N: usize>(&self, sbuf: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+        Self::extract_str(self.get_completion_hint(), sbuf)
     }
 
-    pub fn extract_str<const N: usize>(buf: &[u8], result_str: &mut String::<N>) -> Result<(), heapless::CapacityError> {
-        result_str.clear();
+    pub fn extract_str<const N: usize>(buf: &[u8], sbuf: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+        sbuf.clear();
         let mut utf8_acc = Utf8Accumulator::new();
         let mut ibyte_char_attr = 0;
         for byte in buf {
@@ -375,7 +375,7 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
                 ibyte_char_attr += 1;
             } else if utf8_acc.push(*byte) {
                 let s = utf8_acc.get_result();
-                result_str.push_str(s).unwrap();
+                sbuf.push_str(s).unwrap();
                 utf8_acc.reset();
                 ibyte_char_attr = 0;
             }
