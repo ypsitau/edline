@@ -190,7 +190,7 @@ impl CharAttr for CharAttrMonoColorDeco {
 
     fn is_valid(&self) -> bool { true }
 
-    fn put_byte(&mut self, _ibyte: usize, _byte: u8) {}
+    fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
     fn get_bytes(&self) -> &[u8] { &self.buf }
 
@@ -235,13 +235,9 @@ impl CharAttr for CharAttr16Colors {
 
     fn is_valid(&self) -> bool { *self != Self::INVALID }
 
-    fn put_byte(&mut self, ibyte: usize, byte: u8) {
-        self.buf[ibyte] = byte;
-    }
+    fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
-    fn get_bytes(&self) -> &[u8] {
-        &self.buf
-    }
+    fn get_bytes(&self) -> &[u8] { &self.buf }
 
     fn get_color_fg(&self) -> Color { Color::from_code(self.buf[0] & 0x0f) }
 
@@ -292,13 +288,9 @@ impl CharAttr for CharAttr16ColorsDeco {
 
     fn is_valid(&self) -> bool { *self != Self::INVALID }
 
-    fn put_byte(&mut self, ibyte: usize, byte: u8) {
-        self.buf[ibyte] = byte;
-    }
+    fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
-    fn get_bytes(&self) -> &[u8] {
-        &self.buf
-    }
+    fn get_bytes(&self) -> &[u8] { &self.buf }
 
     fn get_color_fg(&self) -> Color { Color::from_code(self.buf[0] & 0x0f) }
 
@@ -352,13 +344,9 @@ impl CharAttr for CharAttr256Colors {
 
     fn is_valid(&self) -> bool { *self != Self::INVALID }
 
-    fn put_byte(&mut self, ibyte: usize, byte: u8) {
-        self.buf[ibyte] = byte;
-    }
+    fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
-    fn get_bytes(&self) -> &[u8] {
-        &self.buf
-    }
+    fn get_bytes(&self) -> &[u8] { &self.buf }
 
     fn get_color_fg(&self) -> Color { Color::from_code(self.buf[0]) }
 
@@ -410,13 +398,9 @@ impl CharAttr for CharAttr256ColorsDeco {
 
     fn is_valid(&self) -> bool { *self != Self::INVALID }
 
-    fn put_byte(&mut self, ibyte: usize, byte: u8) {
-        self.buf[ibyte] = byte;
-    }
+    fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
-    fn get_bytes(&self) -> &[u8] {
-        &self.buf
-    }
+    fn get_bytes(&self) -> &[u8] { &self.buf }
 
     fn get_color_fg(&self) -> Color { Color::from_code(self.buf[0]) }
 
