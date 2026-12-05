@@ -43,7 +43,7 @@
 //! }
 //! ```
 
-//#![no_std]
+#![no_std]
 
 mod terminal;
 mod color;
