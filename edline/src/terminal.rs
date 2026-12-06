@@ -1,7 +1,6 @@
 use core::fmt::Write as _;
 use core::future::Future;
 use embedded_io_async as io_async;
-use heapless::String;
 use embedded_graphics as eg;
 use embedded_hal_async as hal_async;
 use embedded_keycode as keycode;
@@ -358,15 +357,15 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
         &line_buf[ibyte_start..self.ibyte_completion]
     }
 
-    pub fn read_result_str<const N: usize>(&self, sbuf: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+    pub fn read_result_str<const N: usize>(&self, sbuf: &mut heapless::String::<N>) -> Result<(), heapless::CapacityError> {
         Self::extract_str(self.get_result(), sbuf)
     }
 
-    pub fn read_completion_hint_str<const N: usize>(&self, sbuf: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+    pub fn read_completion_hint_str<const N: usize>(&self, sbuf: &mut heapless::String::<N>) -> Result<(), heapless::CapacityError> {
         Self::extract_str(self.get_completion_hint(), sbuf)
     }
 
-    pub fn extract_str<const N: usize>(buf: &[u8], sbuf: &mut String::<N>) -> Result<(), heapless::CapacityError> {
+    pub fn extract_str<const N: usize>(buf: &[u8], sbuf: &mut heapless::String::<N>) -> Result<(), heapless::CapacityError> {
         sbuf.clear();
         let mut utf8_acc = Utf8Accumulator::new();
         let mut ibyte_char_attr = 0;
@@ -381,6 +380,32 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
             }
         }
         Ok(())
+    }
+
+    #[cfg(feature = "alloc")]
+    pub fn read_result_str_alloc(&self, sbuf: &mut alloc::string::String) {
+        Self::extract_str_alloc(self.get_result(), sbuf);
+    }
+
+    #[cfg(feature = "alloc")]
+    pub fn read_completion_hint_str_alloc(&self, sbuf: &mut alloc::string::String) {
+        Self::extract_str_alloc(self.get_completion_hint(), sbuf);
+    }
+
+    #[cfg(feature = "alloc")]
+    pub fn extract_str_alloc(buf: &[u8], sbuf: &mut alloc::string::String) {
+        sbuf.clear();
+        let mut utf8_acc = Utf8Accumulator::new();
+        let mut ibyte_char_attr = 0;
+        for byte in buf {
+            if ibyte_char_attr < OutputT::CharAttr::NBYTES {
+                ibyte_char_attr += 1;
+            } else if utf8_acc.push(*byte) {
+                sbuf.push_str(utf8_acc.get_result());
+                utf8_acc.reset();
+                ibyte_char_attr = 0;
+            }
+        }
     }
 
     pub async fn print(&mut self, s: &str) {
@@ -654,12 +679,26 @@ impl<'a, OutputT: Output> Terminal<'a, OutputT> {
 //-----------------------------------------------------------------------------
 // Simple task
 //-----------------------------------------------------------------------------
+#[cfg(all(test, feature = "alloc"))]
+mod tests {
+    use super::{DummyOutput, Terminal};
+
+    #[test]
+    fn extract_str_alloc_clears_and_extracts_utf8() {
+        let mut result = alloc::string::String::from("old result");
+
+        Terminal::<DummyOutput>::extract_str_alloc("new 日本語".as_bytes(), &mut result);
+
+        assert_eq!(result, "new 日本語");
+    }
+}
+
 pub async fn simple_task(mut terminal: Terminal<'_, impl Output>,
     mut key_reader: impl keycode::ReadKey, enable_break: bool)
 {
     let mut sbuf_result: heapless::String<128> = heapless::String::new();
     let mut sbuf_completion: heapless::String<128> = heapless::String::new();
-    let mut sbuf = String::<128>::new();
+    let mut sbuf = heapless::String::<128>::new();
     let mut cnt_completition = 0;
     terminal.begin().await;
     loop {

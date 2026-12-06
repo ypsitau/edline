@@ -8,6 +8,9 @@ description = "A line editor for embedded systems"
 repository = "https://github.com/ypsitau/edline"
 readme = { workspace = true }
 
+[features]
+alloc = []
+
 [dependencies]
 serkey = { workspace = true }
 embedded-keycode = { workspace = true }
