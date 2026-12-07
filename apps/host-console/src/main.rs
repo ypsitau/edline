@@ -16,19 +16,22 @@ async fn main() -> std::io::Result<()> {
     print!("Press Ctrl-C to exit\r\n");
     let stdout = embedded_io_adapters::tokio_1::FromTokio::new(tokio::io::stdout());
     let stdin = embedded_io_adapters::tokio_1::FromTokio::new(tokio::io::stdin());
+    let mut terminal = {
+        let line_buf = {
+            const BUFSIZE: usize = 128;
+            static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
+            STATIC_CELL.init([0u8; BUFSIZE])
+        };
+        let history_buf = {
+            const BUFSIZE: usize = 1024;
+            static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
+            STATIC_CELL.init([0u8; BUFSIZE])
+        };
+        let config = edline::ConsoleConfig::default();
+        edline::with_console(
+            edline::tag::CharAttrMonoColorDeco, line_buf, history_buf, stdout, config)
+    };
     let key_reader = serkey::Reader::new(stdin);
-    let config = edline::ConsoleConfig::default();
-    let line_buf = {
-        const BUFSIZE: usize = 128;
-        static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
-        STATIC_CELL.init([0u8; BUFSIZE])
-    };
-    let history_buf = {
-        const BUFSIZE: usize = 1024;
-        static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
-        STATIC_CELL.init([0u8; BUFSIZE])
-    };
-    let mut terminal = edline::with_console(edline::tag::CharAttrMonoColorDeco, line_buf, history_buf, stdout, config);
     terminal.set_prompt("> ");
     edline::simple_task(terminal, key_reader, true).await;
     crossterm::terminal::disable_raw_mode()?;

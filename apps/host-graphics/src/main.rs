@@ -41,29 +41,31 @@ async fn main() { //-> Result<(), core::convert::Infallible> {
             }
         }
     };
+    let mut terminal = {
+        let line_buf = {
+            const BUFSIZE: usize = 128;
+            static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
+            STATIC_CELL.init([0u8; BUFSIZE])
+        };
+        let history_buf = {
+            const BUFSIZE: usize = 1024;
+            static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
+            STATIC_CELL.init([0u8; BUFSIZE])
+        };
+        let rollback_buf = {
+            const BUFSIZE: usize = 1024;
+            static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
+            STATIC_CELL.init([0u8; BUFSIZE])
+        };
+        let config = edline::GraphicsConfig::default()
+            .font(&eg::mono_font::ascii::FONT_10X20)
+            .text_color(From::from(eg::pixelcolor::Rgb888::new(255, 255, 255)))
+            .background_color(From::from(eg::pixelcolor::Rgb888::new(0, 0, 128)));
+        edline::with_graphics(edline::tag::CharAttrMonoColor,
+            line_buf, history_buf, rollback_buf, target, config, ThreadDelay,
+            |target| request_update(&update_sender, target))
+    };
     let key_reader = serkey::Reader::new(stdin);
-    let config = edline::GraphicsConfig::default()
-        .font(&eg::mono_font::ascii::FONT_10X20)
-        .text_color(From::from(eg::pixelcolor::Rgb888::new(255, 255, 255)))
-        .background_color(From::from(eg::pixelcolor::Rgb888::new(0, 0, 128)));
-    let line_buf = {
-        const BUFSIZE: usize = 128;
-        static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
-        STATIC_CELL.init([0u8; BUFSIZE])
-    };
-    let history_buf = {
-        const BUFSIZE: usize = 1024;
-        static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
-        STATIC_CELL.init([0u8; BUFSIZE])
-    };
-    let rollback_buf = {
-        const BUFSIZE: usize = 1024;
-        static STATIC_CELL: StaticCell<[u8; BUFSIZE]> = StaticCell::new();
-        STATIC_CELL.init([0u8; BUFSIZE])
-    };
-    let mut terminal = edline::with_graphics(edline::tag::CharAttrMonoColor,
-        line_buf, history_buf, rollback_buf, target, config, ThreadDelay,
-        |target| request_update(&update_sender, target));
     terminal.set_prompt("> ");
     let task_edline = edline::simple_task(terminal, key_reader, true);
     tokio::select! {
