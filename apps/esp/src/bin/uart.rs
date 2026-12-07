@@ -29,7 +29,7 @@ async fn main(_spawner: emb::executor::Spawner) {
         edline::with_console(edline::tag::CharAttrMonoColor,
             line_buf, history_buf, board.uart_tx, config)
     };
-    let key_reader = serkey::Reader::new(board.uart_rx);
+    let key_reader = edline::serkey::Reader::new(board.uart_rx);
     terminal.set_prompt("> ");
     edline::simple_task(terminal, key_reader, false).await;
 }
