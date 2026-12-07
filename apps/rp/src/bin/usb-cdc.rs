@@ -75,18 +75,20 @@ async fn main(_spawner: emb::executor::Spawner) {
     };
     let mut usb_device = usb_builder.build();
     let task_usb = usb_device.run();
-    let config = edline::ConsoleConfig::default();
+    let mut terminal = {
+        let line_buf = {
+            static CELL: StaticCell<[u8; 128]> = StaticCell::new();
+            CELL.init([0; 128])
+        };
+        let history_buf = {
+            static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
+            CELL.init([0; 1024])
+        };
+        let config = edline::ConsoleConfig::default();
+        edline::with_console(edline::tag::CharAttrMonoColor,
+            line_buf, history_buf, cdc_sender, config)
+    };
     let key_reader = serkey::Reader::new(cdc_receiver);
-    let line_buf = {
-        static CELL: StaticCell<[u8; 128]> = StaticCell::new();
-        CELL.init([0; 128])
-    };
-    let history_buf = {
-        static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
-        CELL.init([0; 1024])
-    };
-    let mut terminal = edline::with_console(edline::tag::CharAttrMonoColor,
-        line_buf, history_buf, cdc_sender, config);
     terminal.set_prompt("> ");
     let task_edline = edline::simple_task(terminal, key_reader, false);
     emb::futures::join::join(task_usb, task_edline).await;

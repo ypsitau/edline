@@ -22,18 +22,20 @@ struct Board<UartTx, UartRx> {
 #[emb::executor::main]
 async fn main(_spawner: emb::executor::Spawner) {
     let board = init_board();
-    let config = edline::ConsoleConfig::default();
+    let mut terminal = {
+        let line_buf = {
+            static CELL: StaticCell<[u8; 128]> = StaticCell::new();
+            CELL.init([0; 128])
+        };
+        let history_buf = {
+            static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
+            CELL.init([0; 1024])
+        };
+        let config = edline::ConsoleConfig::default();
+        edline::with_console(edline::tag::CharAttrMonoColor,
+            line_buf, history_buf, board.uart_tx, config)
+    };
     let key_reader = serkey::Reader::new(board.uart_rx);
-    let line_buf = {
-        static CELL: StaticCell<[u8; 128]> = StaticCell::new();
-        CELL.init([0; 128])
-    };
-    let history_buf = {
-        static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
-        CELL.init([0; 1024])
-    };
-    let mut terminal = edline::with_console(edline::tag::CharAttrMonoColor,
-        line_buf, history_buf, board.uart_tx, config);
     terminal.set_prompt("> ");
     edline::simple_task(terminal, key_reader, false).await;
 }
