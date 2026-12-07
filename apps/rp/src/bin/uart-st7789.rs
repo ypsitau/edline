@@ -31,26 +31,28 @@ async fn main(_spawner: emb::executor::Spawner) {
     let board = board_rp::with_mipidsi::<1, _>(mipidsi::models::ST7789, (240, 320),
         opts::Orientation::new().rotate(opts::Rotation::Deg180),
         opts::ColorOrder::Rgb, opts::ColorInversion::Inverted);
-    let config = edline::GraphicsConfig::default()
-        .font(&eg::mono_font::ascii::FONT_6X12)
-        .text_color(From::from(eg::pixelcolor::Rgb888::new(255, 255, 255)))
-        .background_color(From::from(eg::pixelcolor::Rgb888::new(0, 0, 128)))
-        .ht_cursor(2);
+    let mut terminal = {
+        let line_buf = {
+            static CELL: StaticCell<[u8; 128]> = StaticCell::new();
+            CELL.init([0; 128])
+        };
+        let history_buf = {
+            static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
+            CELL.init([0; 1024])
+        };
+        let rollback_buf = {
+            static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
+            CELL.init([0; 1024])
+        };
+        let config = edline::GraphicsConfig::default()
+            .font(&eg::mono_font::ascii::FONT_6X12)
+            .text_color(From::from(eg::pixelcolor::Rgb888::new(255, 255, 255)))
+            .background_color(From::from(eg::pixelcolor::Rgb888::new(0, 0, 128)))
+            .ht_cursor(2);
+        edline::with_graphics(edline::tag::CharAttrMonoColor,
+            line_buf, history_buf, rollback_buf, board.display, config, emb::time::Delay, |_| {})
+    };
     let key_reader = serkey::Reader::new(board.uart_rx);
-    let line_buf = {
-        static CELL: StaticCell<[u8; 128]> = StaticCell::new();
-        CELL.init([0; 128])
-    };
-    let history_buf = {
-        static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
-        CELL.init([0; 1024])
-    };
-    let rollback_buf = {
-        static CELL: StaticCell<[u8; 1024]> = StaticCell::new();
-        CELL.init([0; 1024])
-    };
-    let mut terminal = edline::with_graphics(edline::tag::CharAttrMonoColor,
-        line_buf, history_buf, rollback_buf, board.display, config, emb::time::Delay, |_| {});
     terminal.set_prompt(">");
     edline::simple_task(terminal, key_reader, false).await;
 }
