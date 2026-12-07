@@ -31,7 +31,7 @@ async fn main() -> std::io::Result<()> {
         edline::with_console(
             edline::tag::CharAttrMonoColorDeco, line_buf, history_buf, stdout, config)
     };
-    let key_reader = serkey::Reader::new(stdin);
+    let key_reader = edline::serkey::Reader::new(stdin);
     terminal.set_prompt("> ");
     edline::simple_task(terminal, key_reader, true).await;
     crossterm::terminal::disable_raw_mode()?;

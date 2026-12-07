@@ -5,7 +5,6 @@ edition = "2024"
 
 [dependencies]
 edline = { workspace = true }
-serkey = { workspace = true }
 
 eg-seven-segment = { version = "0.2.0" }
 embedded-graphics = { version = "0.8.2" }

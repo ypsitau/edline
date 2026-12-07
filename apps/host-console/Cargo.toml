@@ -6,7 +6,6 @@ publish = false
 
 [dependencies]
 edline = { workspace = true }
-serkey = { workspace = true }
 
 crossterm = { version = "0.29.0" }
 static_cell = { version = "2.1.1" }

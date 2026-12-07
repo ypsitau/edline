@@ -65,7 +65,7 @@ async fn main() { //-> Result<(), core::convert::Infallible> {
             line_buf, history_buf, rollback_buf, display, config, ThreadDelay,
             |target| request_update(&update_sender, target))
     };
-    let key_reader = serkey::Reader::new(stdin);
+    let key_reader = edline::serkey::Reader::new(stdin);
     terminal.set_prompt("> ");
     let task_edline = edline::simple_task(terminal, key_reader, true);
     tokio::select! {
