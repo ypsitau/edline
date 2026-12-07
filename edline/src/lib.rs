@@ -56,6 +56,8 @@ mod console_output;
 mod graphics_output;
 mod utf8_accumulator;
 
+pub use serkey;
+pub use embedded_keycode as keycode;
 pub use terminal::*;
 pub use round_buffer::{RoundBuffer, RoundBufferMarker, WrappedRoundBuffer};
 pub use color::Color;
