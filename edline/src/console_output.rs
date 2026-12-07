@@ -79,17 +79,20 @@ impl<Writer: io_async::Write, CharAttr: char_attr::CharAttr> crate::terminal::Ou
                 self.char_attr.put_byte(self.ibyte_char_attr, *byte);
                 self.ibyte_char_attr += 1;
             } else if self.utf8_acc.push(*byte) {
-                if self.char_attr.is_changed_color_fg(&self.char_attr_prev) {
-                    sbuf.clear();
-                    write!(sbuf, "\x1b[38;5;{}m", self.char_attr.get_color_fg().get_code()).unwrap();
-                    self.writer.write_all(sbuf.as_bytes()).await.unwrap();
-                    self.char_attr_changed = true;
-                }
-                if self.char_attr.is_changed_color_bg(&self.char_attr_prev) {
-                    sbuf.clear();
-                    write!(sbuf, "\x1b[48;5;{}m", self.char_attr.get_color_bg().get_code()).unwrap();
-                    self.writer.write_all(sbuf.as_bytes()).await.unwrap();
-                    self.char_attr_changed = true;
+                #[cfg(false)]
+                if self.char_attr.has_color() {
+                    if self.char_attr.is_changed_color_fg(&self.char_attr_prev) {
+                        sbuf.clear();
+                        write!(sbuf, "\x1b[38;5;{}m", self.char_attr.get_color_fg().get_code()).unwrap();
+                        self.writer.write_all(sbuf.as_bytes()).await.unwrap();
+                        self.char_attr_changed = true;
+                    }
+                    if self.char_attr.is_changed_color_bg(&self.char_attr_prev) {
+                        sbuf.clear();
+                        write!(sbuf, "\x1b[48;5;{}m", self.char_attr.get_color_bg().get_code()).unwrap();
+                        self.writer.write_all(sbuf.as_bytes()).await.unwrap();
+                        self.char_attr_changed = true;
+                    }
                 }
                 if self.char_attr.is_changed_bold(&self.char_attr_prev) {
                     let s = if self.char_attr.is_bold() { "\x1b[1m" } else { "\x1b[22m" };

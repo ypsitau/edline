@@ -26,6 +26,8 @@ pub trait CharAttr: Sized + Copy + PartialEq {
 
     fn get_bytes(&self) -> &[u8];
 
+    fn is_effective_color(&self) -> bool;
+
     fn get_color(&self) -> (Color, Color) { (self.get_color_fg(), self.get_color_bg()) }
 
     fn get_color_fg(&self) -> Color;
@@ -155,6 +157,8 @@ impl CharAttr for CharAttrMonoColor {
 
     fn get_bytes(&self) -> &[u8] { &[] }
 
+    fn is_effective_color(&self) -> bool { false }
+
     fn get_color_fg(&self) -> Color { Color::BLACK }
 
     fn get_color_bg(&self) -> Color { Color::WHITE }
@@ -193,6 +197,8 @@ impl CharAttr for CharAttrMonoColorDeco {
     fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
     fn get_bytes(&self) -> &[u8] { &self.buf }
+
+    fn is_effective_color(&self) -> bool { false }
 
     fn get_color_fg(&self) -> Color { Color::BLACK }
 
@@ -238,6 +244,8 @@ impl CharAttr for CharAttr16Colors {
     fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
     fn get_bytes(&self) -> &[u8] { &self.buf }
+
+    fn is_effective_color(&self) -> bool { self.buf[0] != 0x00 && self.buf[0] != 0xff }
 
     fn get_color_fg(&self) -> Color { Color::from_code(self.buf[0] & 0x0f) }
 
@@ -291,6 +299,8 @@ impl CharAttr for CharAttr16ColorsDeco {
     fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
     fn get_bytes(&self) -> &[u8] { &self.buf }
+
+    fn is_effective_color(&self) -> bool { self.buf[0] != 0x00 && self.buf[0] != 0xff }
 
     fn get_color_fg(&self) -> Color { Color::from_code(self.buf[0] & 0x0f) }
 
@@ -347,6 +357,10 @@ impl CharAttr for CharAttr256Colors {
     fn put_byte(&mut self, ibyte: usize, byte: u8) { self.buf[ibyte] = byte; }
 
     fn get_bytes(&self) -> &[u8] { &self.buf }
+
+    fn is_effective_color(&self) -> bool {
+        self.buf[0] != 0x00 && self.buf[1] != 0x00 && self.buf[0] != 0xff && self.buf[1] != 0xff
+    }
 
     fn get_color_fg(&self) -> Color { Color::from_code(self.buf[0]) }
 
@@ -405,6 +419,10 @@ impl CharAttr for CharAttr256ColorsDeco {
     fn get_color_fg(&self) -> Color { Color::from_code(self.buf[0]) }
 
     fn get_color_bg(&self) -> Color { Color::from_code(self.buf[1]) }
+
+    fn is_effective_color(&self) -> bool {
+        self.buf[0] != 0x00 && self.buf[1] != 0x00 && self.buf[0] != 0xff && self.buf[1] != 0xff
+    }
 
     fn set_color(mut self, fg: Color, bg: Color) -> Self {
         // Convert standard colors to RGB cube before storing their codes.
