@@ -20,11 +20,11 @@ async fn main() { //-> Result<(), core::convert::Infallible> {
         mode
     };
     print!("Press Ctrl-C to exit\r\n");
-    let target = Display::new(Size::new(320, 240));
+    let display = Display::new(Size::new(320, 240));
     let output_settings = eg_sim::OutputSettingsBuilder::new().scale(2).build();
     let mut window = eg_sim::Window::new("edline", &output_settings);
     let stdin = embedded_io_adapters::tokio_1::FromTokio::new(tokio::io::stdin());
-    let (update_sender, mut update_receiver) = tokio::sync::watch::channel(target.clone());
+    let (update_sender, mut update_receiver) = tokio::sync::watch::channel(display.clone());
     let task_window = async {
         if update_receiver.changed().await.is_err() { return; }
         window.update(&update_receiver.borrow_and_update());
@@ -62,7 +62,7 @@ async fn main() { //-> Result<(), core::convert::Infallible> {
             .text_color(From::from(eg::pixelcolor::Rgb888::new(255, 255, 255)))
             .background_color(From::from(eg::pixelcolor::Rgb888::new(0, 0, 128)));
         edline::with_graphics(edline::tag::CharAttrMonoColor,
-            line_buf, history_buf, rollback_buf, target, config, ThreadDelay,
+            line_buf, history_buf, rollback_buf, display, config, ThreadDelay,
             |target| request_update(&update_sender, target))
     };
     let key_reader = serkey::Reader::new(stdin);
